@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Epistemology of Unaffiliated Research — Kallol Chakrabarti</title>
+<meta name="description" content="The vision and mission of Kallol Chakrabarti — a framework for measuring, validating and preserving independent knowledge creation.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,450;9..144,600;9..144,700&family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#0a0d13;
+    --panel:#11151d;
+    --panel-raised:#161b25;
+    --hairline:#252c39;
+    --parchment:#eae5d8;
+    --muted:#8d95a6;
+    --gold:#c9a24a;
+    --gold-dim:#8a723a;
+    --teal:#3e9088;
+    --teal-dim:#2a6560;
+    --shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+    --display:'Fraunces', serif;
+    --body:'Sora', -apple-system, sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--ink);
+    color:var(--parchment);
+    font-family:var(--body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  ::selection{background:var(--gold-dim);color:var(--ink);}
+
+  a{color:inherit;}
+
+  :focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+
+  /* ---------- background texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    opacity:0.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    background:radial-gradient(ellipse at 50% 0%, rgba(201,162,74,0.06), transparent 55%),
+               radial-gradient(ellipse at 50% 100%, rgba(10,13,19,0.9), transparent 60%);
+  }
+
+  /* ---------- layout helpers ---------- */
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  section{position:relative; z-index:2;}
+
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity 0.9s ease, transform 0.9s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--gold); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{content:""; width:26px; height:1px; background:var(--gold-dim);}
+
+  h1,h2,h3{font-family:var(--display); font-weight:600; letter-spacing:-0.01em;}
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    backdrop-filter:blur(14px); background:rgba(10,13,19,0.72);
+    border-bottom:1px solid var(--hairline);
+  }
+  .navbar{
+    max-width:1180px; margin:0 auto; padding:18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{
+    font-family:var(--display); font-size:19px; font-weight:600; letter-spacing:0.02em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand .mark{
+    width:11px; height:11px; border-radius:50%;
+    background:conic-gradient(var(--gold), var(--teal), var(--gold));
+    box-shadow:0 0 12px rgba(201,162,74,0.6);
+  }
+  nav.links{display:flex; gap:34px; font-size:13.5px;}
+  nav.links a{
+    color:var(--muted); text-decoration:none; letter-spacing:0.03em;
+    transition:color 0.25s ease;
+  }
+  nav.links a:hover{color:var(--parchment);}
+  @media (max-width:800px){ nav.links{display:none;} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+    padding:150px 0 90px;
+  }
+  .hero .kicker{
+    font-family:var(--mono); font-size:13px; color:var(--teal); letter-spacing:0.18em;
+    text-transform:uppercase; margin-bottom:28px;
+  }
+  .hero h1{
+    font-size:clamp(38px, 6.2vw, 82px); line-height:1.04; max-width:15ch;
+    background:linear-gradient(180deg, var(--parchment) 0%, var(--parchment) 55%, #b9b1a0 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--gold); -webkit-text-fill-color:var(--gold);
+  }
+  .hero .sub{
+    margin-top:30px; max-width:640px; font-size:18px; color:var(--muted); font-weight:300;
+  }
+  .hero-actions{margin-top:46px; display:flex; gap:18px; flex-wrap:wrap;}
+
+  .btn{
+    font-family:var(--body); font-size:14.5px; font-weight:600; letter-spacing:0.02em;
+    padding:15px 30px; border-radius:3px; text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+    transition:transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    cursor:pointer; border:1px solid transparent;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--gold), #a9822f);
+    color:#181205;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 14px 34px -8px rgba(201,162,74,0.55);}
+  .btn-ghost{
+    border-color:var(--hairline); color:var(--parchment); background:rgba(255,255,255,0.02);
+  }
+  .btn-ghost:hover{border-color:var(--teal); background:rgba(62,144,136,0.08); transform:translateY(-2px);}
+
+  .hero-foot{
+    margin-top:80px; display:flex; gap:46px; flex-wrap:wrap;
+    padding-top:28px; border-top:1px solid var(--hairline);
+  }
+  .stat .num{font-family:var(--display); font-size:30px; color:var(--gold);}
+  .stat .label{font-family:var(--mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-top:4px;}
+
+  /* ---------- section shared ---------- */
+  .section{padding:130px 0;}
+  .section-head{max-width:720px; margin-bottom:64px;}
+  .section-head h2{font-size:clamp(28px,3.4vw,44px); line-height:1.15;}
+  .section-head p{margin-top:20px; color:var(--muted); font-size:16.5px; font-weight:300; max-width:60ch;}
+
+  /* ---------- problem grid ---------- */
+  .problem-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--hairline); border:1px solid var(--hairline); border-radius:4px; overflow:hidden;
+  }
+  .problem-item{
+    background:var(--panel); padding:26px 24px; font-size:14.5px; color:var(--muted);
+    display:flex; gap:14px; align-items:flex-start; transition:background 0.3s ease, color 0.3s ease;
+  }
+  .problem-item:hover{background:var(--panel-raised); color:var(--parchment);}
+  .problem-item .x{font-family:var(--mono); color:var(--gold-dim); font-size:13px; margin-top:2px;}
+  @media(max-width:900px){.problem-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.problem-grid{grid-template-columns:1fr;}}
+
+  /* ---------- why this matters ---------- */
+  .why{
+    position:relative; z-index:2; padding:110px 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(62,144,136,0.09), transparent 60%),
+      linear-gradient(180deg, var(--panel), var(--ink) 85%);
+    border-top:1px solid var(--hairline);
+    border-bottom:1px solid var(--hairline);
+  }
+  .why-inner{max-width:760px; text-align:center;}
+  .why-lede{
+    font-family:var(--display); font-weight:600; font-size:clamp(24px,3.4vw,38px);
+    line-height:1.35; color:var(--parchment); margin-bottom:28px;
+  }
+  .why-body{
+    color:var(--muted); font-size:16px; font-weight:300; max-width:62ch; margin:0 auto 18px;
+  }
+  .why-stats{
+    display:flex; justify-content:center; gap:50px; flex-wrap:wrap;
+    margin-top:46px; padding-top:36px; border-top:1px solid var(--hairline);
+  }
+  .why-stats > div{max-width:190px;}
+  .why-stats .v{
+    display:block; font-family:var(--display); font-style:italic; font-size:19px; color:var(--gold); margin-bottom:8px;
+  }
+  .why-stats .l{
+    display:block; font-family:var(--mono); font-size:11.5px; color:var(--muted); line-height:1.5;
+  }
+  @media(max-width:700px){ .why-stats{gap:32px;} }
+
+  /* ---------- vision block ---------- */
+  .vision{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:70px; align-items:center;
+  }
+  .vision blockquote{
+    font-family:var(--display); font-size:clamp(22px,2.6vw,32px); line-height:1.4; font-weight:450;
+    color:var(--parchment); border-left:2px solid var(--gold); padding-left:28px;
+  }
+  .vision blockquote span{color:var(--gold); font-style:italic;}
+  .vision-card{
+    background:var(--panel); border:1px solid var(--hairline); border-radius:6px; padding:36px;
+    box-shadow:var(--shadow);
+  }
+  .vision-card h3{font-size:20px; margin-bottom:16px; color:var(--gold);}
+  .vision-card p{color:var(--muted); font-size:15px; font-weight:300;}
+  @media(max-width:880px){.vision{grid-template-columns:1fr;}}
+
+  /* ---------- pillars ---------- */
+  .pillars{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .pillar{
+    background:var(--panel); border:1px solid var(--hairline); border-radius:6px;
+    padding:32px 28px; position:relative; overflow:hidden;
+    transition:border-color 0.3s ease, transform 0.3s ease;
+  }
+  .pillar:hover{border-color:var(--gold-dim); transform:translateY(-4px);}
+  .pillar::before{
+    content:attr(data-n); position:absolute; top:14px; right:20px;
+    font-family:var(--mono); font-size:34px; color:var(--hairline); font-weight:500;
+  }
+  .pillar h3{font-size:19px; margin:8px 0 12px; color:var(--parchment);}
+  .pillar p{color:var(--muted); font-size:14.5px; font-weight:300;}
+  .pillar .tag{
+    display:inline-block; margin-top:16px; font-family:var(--mono); font-size:11px;
+    color:var(--teal); border:1px solid var(--teal-dim); padding:4px 10px; border-radius:20px;
+  }
+  @media(max-width:900px){.pillars{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.pillars{grid-template-columns:1fr;}}
+
+  /* ---------- constellation ---------- */
+  .constellation-wrap{
+    background:radial-gradient(circle at 50% 50%, rgba(62,144,136,0.06), transparent 60%);
+    border:1px solid var(--hairline); border-radius:8px; padding:20px;
+  }
+  #constellation{width:100%; height:auto; display:block;}
+  .node-label{
+    font-family:var(--mono); font-size:10.5px; fill:var(--muted); text-anchor:middle;
+    pointer-events:none; user-select:none;
+  }
+  .node-circle{cursor:pointer; transition:r 0.25s ease;}
+  .const-caption{
+    text-align:center; margin-top:22px; font-family:var(--mono); font-size:12px; color:var(--muted);
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- principles ---------- */
+  .principles{display:flex; flex-direction:column; border-top:1px solid var(--hairline);}
+  .principle{
+    display:grid; grid-template-columns:120px 1fr; gap:30px; padding:30px 0;
+    border-bottom:1px solid var(--hairline);
+  }
+  .principle .roman{font-family:var(--display); font-style:italic; color:var(--gold); font-size:22px;}
+  .principle h3{font-size:18px; margin-bottom:8px;}
+  .principle p{color:var(--muted); font-size:14.5px; font-weight:300; max-width:64ch;}
+  @media(max-width:700px){.principle{grid-template-columns:1fr; gap:8px;}}
+
+  /* ---------- temple / architecture ---------- */
+  .temple{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .temple-card{
+    background:linear-gradient(160deg, var(--panel-raised), var(--panel));
+    border:1px solid var(--hairline); border-radius:6px; padding:34px;
+  }
+  .temple-card h3{color:var(--teal); font-size:20px; margin-bottom:6px;}
+  .temple-card .sub{font-family:var(--mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:20px; display:block;}
+  .temple-card ul{list-style:none; display:flex; flex-direction:column; gap:12px;}
+  .temple-card li{font-size:14.5px; color:var(--parchment); font-weight:300; padding-left:18px; position:relative;}
+  .temple-card li::before{content:"—"; position:absolute; left:0; color:var(--gold-dim);}
+  @media(max-width:800px){.temple{grid-template-columns:1fr;}}
+
+  /* ---------- roadmap ---------- */
+  .roadmap{position:relative; padding-left:34px;}
+  .roadmap::before{content:""; position:absolute; left:6px; top:6px; bottom:6px; width:1px; background:var(--hairline);}
+  .rstep{position:relative; padding-bottom:44px;}
+  .rstep:last-child{padding-bottom:0;}
+  .rstep::before{
+    content:""; position:absolute; left:-34px; top:2px; width:13px; height:13px; border-radius:50%;
+    background:var(--ink); border:2px solid var(--gold);
+  }
+  .rstep .num{font-family:var(--mono); font-size:12px; color:var(--gold); letter-spacing:0.08em;}
+  .rstep h4{font-size:19px; margin:6px 0 6px; font-family:var(--display); font-weight:600;}
+  .rstep p{color:var(--muted); font-size:14.5px; font-weight:300;}
+
+  /* ---------- paper / DOI ---------- */
+  .paper-card{
+    background:var(--panel); border:1px solid var(--gold-dim); border-radius:8px;
+    padding:46px; position:relative; overflow:hidden;
+  }
+  .paper-card::before{
+    content:""; position:absolute; top:-40%; right:-10%; width:340px; height:340px; border-radius:50%;
+    background:radial-gradient(circle, rgba(201,162,74,0.14), transparent 70%);
+  }
+  .paper-card .label{font-family:var(--mono); font-size:11.5px; color:var(--gold); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:16px;}
+  .paper-card h3{font-size:clamp(20px,2.4vw,27px); line-height:1.4; max-width:44ch; margin-bottom:26px; font-weight:600;}
+  .paper-meta{display:flex; flex-wrap:wrap; gap:34px; margin-bottom:32px;}
+  .paper-meta div span.k{display:block; font-family:var(--mono); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:6px;}
+  .paper-meta div span.v{font-family:var(--mono); font-size:14px; color:var(--parchment);}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--hairline); padding:70px 0 50px;}
+  .foot-grid{display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px;}
+  .foot-name{font-family:var(--display); font-size:24px; font-weight:600;}
+  .foot-role{font-family:var(--mono); font-size:12px; color:var(--teal); letter-spacing:0.1em; text-transform:uppercase; margin-top:6px;}
+  .foot-links{display:flex; gap:26px; flex-wrap:wrap; font-size:13.5px;}
+  .foot-links a{color:var(--muted); text-decoration:none; border-bottom:1px solid transparent; transition:color 0.2s, border-color 0.2s;}
+  .foot-links a:hover{color:var(--gold); border-color:var(--gold-dim);}
+  .foot-bottom{margin-top:50px; padding-top:24px; border-top:1px solid var(--hairline); font-size:12px; color:var(--muted); font-family:var(--mono); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  @media (max-width:600px){
+    .wrap{padding:0 20px;}
+    .section{padding:80px 0;}
+    .hero{padding-top:120px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<header>
+  <div class="navbar">
+    <div class="brand"><span class="mark"></span>Helix&nbsp;Originator</div>
+    <nav class="links">
+      <a href="#why">Why It Matters</a>
+      <a href="#vision">Vision</a>
+      <a href="#pillars">Pillars</a>
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#principles">Principles</a>
+      <a href="#paper">The Paper</a>
+    </nav>
+    <a href="#paper" class="btn btn-ghost" style="padding:10px 18px; font-size:12.5px;">Read the DOI →</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="kicker">A Mission for Independent Knowledge Creation</div>
+    <h1>Knowledge should never die<br>because its creator lacked <em>an institution.</em></h1>
+    <p class="sub">This is the working vision and mission of <strong>Kallol Chakrabarti</strong>, an unaffiliated researcher building the theoretical and physical infrastructure for independent scholars — the epistemology, the sanctuaries, and the proof that rigor does not require permission.</p>
+    <div class="hero-actions">
+      <a href="#paper" class="btn btn-primary">View the Published Paper</a>
+      <a href="#vision" class="btn btn-ghost">Explore the Vision</a>
+    </div>
+    <div class="hero-foot">
+      <div class="stat"><div class="num">0</div><div class="label">Institutional Grants</div></div>
+      <div class="stat"><div class="num">0</div><div class="label">Research Staff</div></div>
+      <div class="stat"><div class="num">100%</div><div class="label">Publicly Verifiable</div></div>
+      <div class="stat"><div class="num">∞</div><div class="label">Right to Contribute</div></div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section wrap" id="problem">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Gap</div>
+      <h2>The world built institutions for everyone except the independent mind.</h2>
+      <p>Universities exist for credentialed scholars. Think tanks exist for policy. Incubators exist for startups. Museums exist for the past. Almost nothing exists for the researcher working alone, outside every one of these walls — yet still producing original, rigorous, long-term work.</p>
+    </div>
+    <div class="problem-grid reveal">
+      <div class="problem-item"><span class="x">01</span>Works outside universities, with no lab and no grant</div>
+      <div class="problem-item"><span class="x">02</span>Publishes nowhere a metric can find it</div>
+      <div class="problem-item"><span class="x">03</span>Cannot access paywalled journals or archives</div>
+      <div class="problem-item"><span class="x">04</span>Loses decades of work the day they die</div>
+      <div class="problem-item"><span class="x">05</span>Never meets a collaborator in the same field</div>
+      <div class="problem-item"><span class="x">06</span>Has no legal protection over an original idea</div>
+      <div class="problem-item"><span class="x">07</span>Cannot get a discovery formally validated</div>
+      <div class="problem-item"><span class="x">08</span>Remains invisible despite extraordinary insight</div>
+      <div class="problem-item"><span class="x">09</span>Is measured by no framework built for this life</div>
+    </div>
+  </section>
+
+  <!-- WHY THIS MATTERS -->
+  <section class="why" id="why">
+    <div class="wrap why-inner reveal">
+      <div class="eyebrow" style="justify-content:center;">Why This Matters</div>
+      <p class="why-lede">Every generation loses discoveries that never entered an institutional archive.</p>
+      <p class="why-body">Not because the ideas were wrong. Not because the people were unqualified. Simply because there was no shelf, no server, and no successor waiting to receive them. A notebook closes. A workshop empties. A mind that spent forty years on a problem is gone, and the problem's real progress goes with it — undocumented, unindexed, unrecoverable.</p>
+      <p class="why-body">This project exists to preserve those ideas before they disappear — to make independent knowledge a permanent, verifiable part of humanity's shared intellectual heritage, not a private loss no one was ever told about.</p>
+      <div class="why-stats">
+        <div><span class="v">Uncounted</span><span class="l">discoveries lost with no institution to record them</span></div>
+        <div><span class="v">Irreversible</span><span class="l">the moment a lifetime of unarchived work disappears</span></div>
+        <div><span class="v">Preventable</span><span class="l">with infrastructure built for this, starting now</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISION -->
+  <section class="section wrap" id="vision">
+    <div class="vision">
+      <div class="reveal">
+        <div class="eyebrow">The Vision</div>
+        <h2 style="font-size:clamp(26px,3vw,38px); margin-bottom:26px;">The Independent Research Sanctuary</h2>
+        <blockquote>Instead of asking researchers to join an institution, <span>the institution comes to the researcher.</span></blockquote>
+        <p style="margin-top:26px; color:var(--muted); font-size:15.5px; font-weight:300; max-width:56ch;">A global ecosystem — physical and digital — that discovers, sustains, validates, archives, and amplifies independent researchers across every discipline. Not a single center, but a network: a place where a Sanskrit scholar, a self-taught mathematician, a traditional healer, and an AI researcher can each be taken exactly as seriously as any tenured professor.</p>
+      </div>
+      <div class="vision-card reveal">
+        <h3>The Mission</h3>
+        <p>To protect independent knowledge creators the way a sanctuary protects an endangered species — not because their work is fragile, but because the ecosystem around it never existed. Humanity does not lose knowledge because ideas stop appearing. It loses knowledge because there is nowhere for an idea to be kept, tested, and carried forward.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="section wrap" id="pillars">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Six Pillars</div>
+      <h2>Six functions a lone researcher cannot build alone.</h2>
+      <p>Each Sanctuary operates simultaneously as a research centre, archive, library, studio, validation lab, and publishing house — built around six functions no independent researcher can construct for themselves.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal" data-n="01">
+        <h3>Discovery</h3>
+        <p>Finding the hidden, not the famous — the unknown mathematician, the linguist, the agricultural innovator doing remarkable work with no audience.</p>
+        <span class="tag">seek the unseen</span>
+      </div>
+      <div class="pillar reveal" data-n="02">
+        <h3>Preservation</h3>
+        <p>Digitising every notebook, recording, manuscript and experiment — so nothing disappears from the world after a single generation.</p>
+        <span class="tag">nothing is lost</span>
+      </div>
+      <div class="pillar reveal" data-n="03">
+        <h3>Validation</h3>
+        <p>Not every idea is correct, but every idea deserves fair, transparent evaluation — matched to the method its discipline actually requires.</p>
+        <span class="tag">rigor without gatekeeping</span>
+      </div>
+      <div class="pillar reveal" data-n="04">
+        <h3>Collaboration</h3>
+        <p>An Ayurveda expert, an AI engineer, a neuroscientist, a Sanskrit scholar, a statistician — combinations most universities cannot assemble, a Sanctuary can.</p>
+        <span class="tag">cross-pollination</span>
+      </div>
+      <div class="pillar reveal" data-n="05">
+        <h3>Amplification</h3>
+        <p>Documentaries, podcasts, journals, courses, translations — because most independent researchers have brilliant work and no way to make it visible.</p>
+        <span class="tag">knowledge, seen</span>
+      </div>
+      <div class="pillar reveal" data-n="06">
+        <h3>Legacy</h3>
+        <p>A permanent digital archive for every researcher — a personal research museum future generations can enter and continue.</p>
+        <span class="tag">work that outlives you</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECOSYSTEM -->
+  <section class="section wrap" id="ecosystem">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Ecosystem</div>
+      <h2>Not one organisation. A constellation.</h2>
+      <p>A Global Knowledge Network, anchored by an Independent Research Foundation, radiating outward into Sanctuaries, libraries, labs, and funds — every point discoverable, every point connected. Hover a node.</p>
+    </div>
+    <div class="constellation-wrap reveal">
+      <svg id="constellation" viewBox="0 0 620 560" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="const-caption">click / hover a node to trace its connection to the Foundation</div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <section class="section wrap" id="principles">
+    <div class="section-head reveal">
+      <div class="eyebrow">Theoretical Framework</div>
+      <h2>An epistemology of lived experience.</h2>
+      <p>Six founding principles behind the framework — the reasoning for why unaffiliated work deserves to be measured, trusted, and kept.</p>
+    </div>
+    <div class="principles reveal">
+      <div class="principle">
+        <div class="roman">I.</div>
+        <div><h3>Documentability</h3><p>Independent research can be objectively documented through persistent identifiers, repository contributions, and timestamped publication — transparent evidence any outsider can examine.</p></div>
+      </div>
+      <div class="principle">
+        <div class="roman">II.</div>
+        <div><h3>Lived Experience as Evidence</h3><p>Knowledge built through direct engagement with real problems carries epistemic weight equal to knowledge built inside a formal lab — this challenges the old hierarchy of theory over practice.</p></div>
+      </div>
+      <div class="principle">
+        <div class="roman">III.</div>
+        <div><h3>Intellectual Sovereignty</h3><p>Every unaffiliated researcher has the right to claim ownership of their own contribution — decentralised, immutable proof of origin, without the cost of a legal system built for someone else.</p></div>
+      </div>
+      <div class="principle">
+        <div class="roman">IV.</div>
+        <div><h3>Decentralised Preservation</h3><p>Work must survive censorship, data decay, and historical erasure — a dual physical-digital architecture keeps it accessible and permanent at once.</p></div>
+      </div>
+      <div class="principle">
+        <div class="roman">V.</div>
+        <div><h3>Horizontal Exchange</h3><p>Knowledge moves sideways, not down from expert to novice. A farmer can teach an artisan; an artisan can teach a scholar. Everyone is a learner and a contributor.</p></div>
+      </div>
+      <div class="principle">
+        <div class="roman">VI.</div>
+        <div><h3>Recognition Independent of Pedigree</h3><p>Contribution is judged on merit, impact, and originality — never on the institutional letterhead behind the name that made it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPLE ARCHITECTURE -->
+  <section class="section wrap" id="temples">
+    <div class="section-head reveal">
+      <div class="eyebrow">Preservation Architecture</div>
+      <h2>The Unaffiliated Researcher Temples</h2>
+      <p>Each Temple is a dual structure — a physical home for the work, and a digital vault that can never be quietly deleted.</p>
+    </div>
+    <div class="temple">
+      <div class="temple-card reveal">
+        <span class="sub">Physical Sanctuary</span>
+        <h3>The place</h3>
+        <ul>
+          <li>Quiet research spaces and shared workspaces</li>
+          <li>Documentation studio — recording, scanning, 3D capture</li>
+          <li>Validation laboratory suited to the discipline</li>
+          <li>Publication unit with editing and open-access repository</li>
+          <li>Residency for researchers to live and work without worrying about survival</li>
+        </ul>
+      </div>
+      <div class="temple-card reveal">
+        <span class="sub">Digital Vault</span>
+        <h3>The record</h3>
+        <ul>
+          <li>Immutable, timestamped ledgers via decentralised storage</li>
+          <li>Blockchain proof of origin for every contribution</li>
+          <li>Open-access archives, reachable from anywhere on earth</li>
+          <li>A knowledge graph linking every manuscript, lecture, and experiment</li>
+          <li>Governance by community trust, not centralised authority</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="section wrap" id="roadmap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Long Arc</div>
+      <h2>Where this is going.</h2>
+    </div>
+    <div class="roadmap reveal">
+      <div class="rstep">
+        <div class="num">STAGE 01</div>
+        <h4>The Independent Research Foundation</h4>
+        <p>A single origin point — a documented framework, publicly verifiable, open to challenge and replication by any researcher who meets the same conditions.</p>
+      </div>
+      <div class="rstep">
+        <div class="num">STAGE 02</div>
+        <h4>100 Research Sanctuaries</h4>
+        <p>Physical and digital centres, connected, each acting as archive, lab, studio, and publishing house for the researchers around it.</p>
+      </div>
+      <div class="rstep">
+        <div class="num">STAGE 03</div>
+        <h4>10,000 Researchers</h4>
+        <p>Independent thinkers given infrastructure normally reserved for the institutionally affiliated — funded as people, not as project line-items.</p>
+      </div>
+      <div class="rstep">
+        <div class="num">STAGE 04</div>
+        <h4>1,000,000 Digitised Research Assets</h4>
+        <p>Every notebook, recording and manuscript preserved before it can disappear with the person who made it.</p>
+      </div>
+      <div class="rstep">
+        <div class="num">STAGE 05</div>
+        <h4>A Permanent Global Knowledge Commons</h4>
+        <p>The point where independent research is no longer the exception that needs defending, but a recognised, permanent part of how humanity keeps what it knows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAPER / DOI -->
+  <section class="section wrap" id="paper">
+    <div class="paper-card reveal">
+      <div class="label">Published Research</div>
+      <h3>The Epistemology of Unaffiliated Research: A Theoretical Framework for Measuring, Validating, and Preserving Independent Knowledge Creation</h3>
+      <div class="paper-meta">
+        <div><span class="k">Author</span><span class="v">Kallol Chakrabarti</span></div>
+        <div><span class="k">DOI</span><span class="v">10.6084/m9.figshare.32786958</span></div>
+        <div><span class="k">ORCID</span><span class="v">0009-0007-4971-8936</span></div>
+      </div>
+      <a class="btn btn-primary" href="https://doi.org/10.6084/m9.figshare.32786958" target="_blank" rel="noopener noreferrer">
+        Read the Full Paper — DOI 10.6084/m9.figshare.32786958 ↗
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-name">Kallol Chakrabarti</div>
+        <div class="foot-role">Global Independent Researcher</div>
+      </div>
+      <div class="foot-links">
+        <a href="https://helixoriginator.github.io/kallol-research-hub/" target="_blank" rel="noopener noreferrer">Research Hub</a>
+        <a href="https://helixoriginator.github.io/unaffiliated-researcher-temples/" target="_blank" rel="noopener noreferrer">Researcher Temples</a>
+        <a href="https://helixoriginator.github.io/unaffiliated-research-record/" target="_blank" rel="noopener noreferrer">Research Record</a>
+        <a href="https://doi.org/10.6084/m9.figshare.32786958" target="_blank" rel="noopener noreferrer">DOI Paper</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Created by Kallol Chakrabarti — Global Independent Researcher</span>
+      <span>Helix Originator Independent Research Initiative</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  // constellation diagram
+  (function(){
+    const svg = document.getElementById('constellation');
+    const W = 620, H = 560, cx = W/2, cy = H/2 - 10;
+    const nodes = [
+      "Research Sanctuaries","Digital Library","Open Journal","Research Media Network",
+      "Validation Labs","Innovation Fund","Fellowship Program","AI Knowledge Platform",
+      "Research Marketplace","Patent / IP Cell","Translation Centre","Knowledge Museum"
+    ];
+    const R = 220;
+    const ns = "http://www.w3.org/2000/svg";
+    const frag = document.createDocumentFragment();
+
+    // connecting lines
+    const linesGroup = document.createElementNS(ns,"g");
+    const nodeGroup = document.createElementNS(ns,"g");
+
+    const coords = nodes.map((label, i)=>{
+      const angle = (Math.PI * 2 * i) / nodes.length - Math.PI/2;
+      return { x: cx + R * Math.cos(angle), y: cy + R * Math.sin(angle), label };
+    });
+
+    coords.forEach(pt=>{
+      const line = document.createElementNS(ns,"line");
+      line.setAttribute("x1", cx); line.setAttribute("y1", cy);
+      line.setAttribute("x2", pt.x); line.setAttribute("y2", pt.y);
+      line.setAttribute("stroke", "#25303a");
+      line.setAttribute("stroke-width","1");
+      line.classList.add("edge");
+      linesGroup.appendChild(line);
+    });
+
+    // center node
+    const center = document.createElementNS(ns,"circle");
+    center.setAttribute("cx", cx); center.setAttribute("cy", cy); center.setAttribute("r", 30);
+    center.setAttribute("fill", "#12161f");
+    center.setAttribute("stroke", "#c9a24a");
+    center.setAttribute("stroke-width","1.5");
+    nodeGroup.appendChild(center);
+
+    const centerText = document.createElementNS(ns,"text");
+    centerText.setAttribute("x", cx); centerText.setAttribute("y", cy - 40);
+    centerText.setAttribute("class","node-label");
+    centerText.setAttribute("fill","#c9a24a");
+    centerText.textContent = "Independent Research Foundation";
+    nodeGroup.appendChild(centerText);
+
+    coords.forEach((pt, i)=>{
+      const c = document.createElementNS(ns,"circle");
+      c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("r", 8);
+      c.setAttribute("fill", "#161b25");
+      c.setAttribute("stroke", "#3e9088");
+      c.setAttribute("stroke-width","1.5");
+      c.classList.add("node-circle");
+      c.style.animation = `pulse 3.4s ease-in-out ${i*0.25}s infinite`;
+
+      c.addEventListener("mouseenter", ()=>{
+        c.setAttribute("r", 12);
+        linesGroup.children[i].setAttribute("stroke", "#c9a24a");
+        linesGroup.children[i].setAttribute("stroke-width","2");
+      });
+      c.addEventListener("mouseleave", ()=>{
+        c.setAttribute("r", 8);
+        linesGroup.children[i].setAttribute("stroke", "#25303a");
+        linesGroup.children[i].setAttribute("stroke-width","1");
+      });
+
+      const t = document.createElementNS(ns,"text");
+      const ty = pt.y > cy ? pt.y + 20 : pt.y - 14;
+      t.setAttribute("x", pt.x); t.setAttribute("y", ty);
+      t.setAttribute("class","node-label");
+      t.textContent = pt.label;
+
+      nodeGroup.appendChild(c);
+      nodeGroup.appendChild(t);
+    });
+
+    svg.appendChild(linesGroup);
+    svg.appendChild(nodeGroup);
+
+    const style = document.createElementNS(ns,"style");
+    style.textContent = `@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.55;}}`;
+    svg.appendChild(style);
+  })();
+</script>
+
+</body>
+</html>
